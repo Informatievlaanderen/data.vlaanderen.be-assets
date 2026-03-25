@@ -26,7 +26,7 @@ export const config: Config = {
         "dist/core.js",
         "dist/accordion.js",
         "dist/accordion.js",
-        "select.js",
+        "dist/select.js",
       ],
       outputDir: "./",
     },
