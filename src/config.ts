@@ -21,7 +21,13 @@ export const config: Config = {
     },
     {
       name: "@govflanders/vl-ui-design-system-vanilla",
-      assetPaths: ["dist/tooltip.js", "dist/core.js"],
+      assetPaths: [
+        "dist/tooltip.js",
+        "dist/core.js",
+        "dist/accordion.js",
+        "dist/accordion.js",
+        "select.js",
+      ],
       outputDir: "./",
     },
   ],

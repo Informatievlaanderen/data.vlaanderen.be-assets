@@ -1,6 +1,6 @@
 {
   "name": "data.vlaanderen.be-assets",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "author": "Digitaal Vlaanderen <https://data.vlaanderen.be/id/organisatie/OVO002949>",
   "description": "A project to self-host all static webuniversum assets for data.vlaanderen.be",
   "main": "dist/index.js",
@@ -30,8 +30,8 @@
     "typescript": "^5.0.0"
   },
   "dependencies": {
-    "@govflanders/vl-ui-design-system-style": "^3.1.4",
-    "@govflanders/vl-ui-design-system-vanilla": "^24.0.1-alpha.5",
+    "@govflanders/vl-ui-design-system-style": "^3.5.0",
+    "@govflanders/vl-ui-design-system-vanilla": "^24.4.5",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "ts-node": "^10.9.0"
