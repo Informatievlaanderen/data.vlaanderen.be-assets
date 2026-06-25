@@ -61,7 +61,7 @@ export class AssetExtractor {
   private async copyAssets(
     pattern: string,
     packageRoot: string,
-    outputPath: string
+    outputPath: string,
   ): Promise<void> {
     try {
       const files = glob.globSync(pattern);
@@ -80,7 +80,7 @@ export class AssetExtractor {
 
           await this.copyFile(file, destPath);
           console.log(
-            `  Copied: ${relativePath} -> ${path.relative("assets", destPath)}`
+            `  Copied: ${relativePath} -> ${path.relative("assets", destPath)}`,
           );
         } else if (stat.isDirectory()) {
           // Create directory structure (also removing build/assets from path)
@@ -136,13 +136,13 @@ export class AssetExtractor {
         // Remove ES6 module exports to make it browser-compatible
         const exportPatterns = [
           /export\s*{\s*[^}]*\s*}\s*;?\s*$/gm, // export { something };
-          /export\s+default\s+[^;]*;?\s*$/gm,   // export default something;
-          /export\s*\{[^}]*\}\s*;?\s*$/gm,      // export {item as default};
+          /export\s+default\s+[^;]*;?\s*$/gm, // export default something;
+          /export\s*\{[^}]*\}\s*;?\s*$/gm, // export {item as default};
         ];
 
-        exportPatterns.forEach(pattern => {
+        exportPatterns.forEach((pattern) => {
           const originalContent = content;
-          content = content.replace(pattern, '');
+          content = content.replace(pattern, "");
           if (originalContent !== content) {
             hasChanges = true;
           }
@@ -151,15 +151,19 @@ export class AssetExtractor {
         // Also remove any import statements that might cause issues
         const importPattern = /import\s+.*?\s+from\s+['"][^'"]*['"];?\s*/gm;
         const originalContent = content;
-        content = content.replace(importPattern, '');
+        content = content.replace(importPattern, "");
         if (originalContent !== content) {
           hasChanges = true;
-          console.log(`  Removed import statements from: ${path.relative(outputPath, jsFile)}`);
+          console.log(
+            `  Removed import statements from: ${path.relative(outputPath, jsFile)}`,
+          );
         }
 
         if (hasChanges) {
           fs.writeFileSync(jsFile, content);
-          console.log(`  ✓ Fixed JavaScript file: ${path.relative(outputPath, jsFile)}`);
+          console.log(
+            `  ✓ Fixed JavaScript file: ${path.relative(outputPath, jsFile)}`,
+          );
         }
       } catch (error) {
         console.warn(`Failed to fix JavaScript file ${jsFile}:`, error);
@@ -172,7 +176,7 @@ export class AssetExtractor {
    */
   private async fixCssFontPaths(
     outputPath: string,
-    packageName: string
+    packageName: string,
   ): Promise<void> {
     const cssFiles = glob.globSync(path.join(outputPath, "**/*.css"));
 
@@ -185,9 +189,9 @@ export class AssetExtractor {
         const packagePattern = new RegExp(
           `url\\(["']?${packageName.replace(
             /[.*+?^${}()|[\]\\]/g,
-            "\\$&"
+            "\\$&",
           )}/([^"')]+)["']?\\)`,
-          "gi"
+          "gi",
         );
 
         content = content.replace(packagePattern, (match, assetPath) => {
@@ -238,23 +242,44 @@ export class AssetExtractor {
                 query || ""
               }`;
               console.log(
-                `  Fixed relative font path: ${match} -> url("${localPath}")`
+                `  Fixed relative font path: ${match} -> url("${localPath}")`,
               );
               return `url("${localPath}")`;
             }
             return match;
-          }
+          },
         );
 
         if (hasChanges) {
           fs.writeFileSync(cssFile, content);
           console.log(
-            `  ✓ Updated asset paths in: ${path.relative(outputPath, cssFile)}`
+            `  ✓ Updated asset paths in: ${path.relative(outputPath, cssFile)}`,
           );
         }
       } catch (error) {
         console.warn(`Failed to fix paths in CSS file ${cssFile}:`, error);
       }
+    }
+  }
+
+  public async copyDirectoryContents(
+    sourceDir: string,
+    destDir: string,
+    logPrefix: string,
+  ): Promise<void> {
+    try {
+      const files = await glob(path.join(sourceDir, "**/*"), { nodir: true });
+      if (files.length > 0) {
+        console.log(`  Copying assets from ${logPrefix}:`);
+        for (const file of files) {
+          const relativePath = path.relative(sourceDir, file);
+          const destPath = path.join(destDir, relativePath);
+          await this.copyFile(file, destPath);
+          console.log(`    - ${relativePath}`);
+        }
+      }
+    } catch (error) {
+      console.error(`✗ Failed to copy assets from ${sourceDir}:`, error);
     }
   }
 
